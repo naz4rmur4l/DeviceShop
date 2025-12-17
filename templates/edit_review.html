@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Редагувати відгук</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+</head>
+<body class="bg-light">
+    
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">✏️ Редагування відгуку</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Ваша оцінка:</label>
+                                <select name="rating" class="form-select w-auto">
+                                    <option value="5" {% if review.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐</option>
+                                    <option value="4" {% if review.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐</option>
+                                    <option value="3" {% if review.rating == 3 %}selected{% endif %}>⭐⭐⭐</option>
+                                    <option value="2" {% if review.rating == 2 %}selected{% endif %}>⭐⭐</option>
+                                    <option value="1" {% if review.rating == 1 %}selected{% endif %}>⭐</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Текст відгуку:</label>
+                                <textarea name="text" class="form-control" rows="5" required>{{ review.text }}</textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="/product/{{ review.product_id }}" class="btn btn-secondary">Скасувати</a>
+                                <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

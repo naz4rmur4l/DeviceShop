@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Реєстрація | TechnoShop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; color: #2d3436; }
+        .btn-gradient { background: linear-gradient(45deg, #11998e, #38ef7d); border: none; color: white; font-weight: 600; transition: 0.3s; }
+        .btn-gradient:hover { background: linear-gradient(45deg, #38ef7d, #11998e); color: white; box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4); }
+        .form-control:focus { box-shadow: none; border-color: #11998e; }
+        .input-group-text { background: white; border-right: none; }
+        .form-control { border-left: none; }
+        
+        /* Сніг */
+        .snowflake { position: fixed; top: -10px; color: #a6d8ff; font-size: 1em; text-shadow: 0 0 1px #000; user-select: none; pointer-events: none; z-index: 9999; animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+        @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 align-items-center justify-content-center">
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                
+                <div class="text-center mb-4">
+                    <a href="/" class="text-decoration-none">
+                        <h2 class="fw-bold" style="background: -webkit-linear-gradient(45deg, #00d2ff, #3a7bd5); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            <i class="bi bi-cpu-fill"></i> TechnoShop
+                        </h2>
+                    </a>
+                </div>
+
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-body p-5">
+                        <h4 class="text-center fw-bold mb-4">Створення акаунту</h4>
+
+                        <!-- Повідомлення про помилки (наприклад, пошта зайнята) -->
+                        {% with messages = get_flashed_messages() %}
+                            {% if messages %}
+                                <div class="alert alert-danger alert-dismissible fade show text-center small" role="alert">
+                                    {{ messages[0] }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+
+                        <form method="POST">
+                            <!-- Поле ЛОГІН (якого немає на сторінці входу) -->
+                            <div class="mb-3">
+                                <label class="form-label text-muted small ms-1">Логін (Ім'я)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text text-muted"><i class="bi bi-person"></i></span>
+                                    <input type="text" name="username" class="form-control py-2" placeholder="User123" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small ms-1">Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text text-muted"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" name="email" class="form-control py-2" placeholder="name@example.com" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted small ms-1">Пароль</label>
+                                <div class="input-group">
+                                    <span class="input-group-text text-muted"><i class="bi bi-key"></i></span>
+                                    <input type="password" name="password" class="form-control py-2" placeholder="••••••••" required>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-gradient rounded-pill py-2 shadow-sm">Зареєструватися</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer bg-white border-0 text-center py-3 rounded-bottom-4">
+                        <small class="text-muted">Вже маєте акаунт? <a href="/login" class="fw-bold text-decoration-none text-primary">Увійти</a></small>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипти -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const snowflakeCount = 50;
+        function createSnowflake() {
+            const snow = document.createElement('div'); snow.innerHTML = '❄'; snow.classList.add('snowflake');
+            const startLeft = Math.random() * window.innerWidth;
+            const duration = Math.random() * 3 + 2; const size = Math.random() * 20 + 10; const opacity = Math.random() * 0.5 + 0.3;
+            snow.style.left = startLeft + 'px'; snow.style.animationDuration = duration + 's'; snow.style.fontSize = size + 'px'; snow.style.opacity = opacity;
+            document.body.appendChild(snow); setTimeout(() => { snow.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>

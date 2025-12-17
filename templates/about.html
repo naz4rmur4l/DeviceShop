@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>
+        {% if page == 'about' %}Про нас{% elif page == 'delivery' %}Доставка{% else %}Контакти{% endif %} | TechnoShop
+    </title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Іконки -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; color: #2d3436; }
+        
+        .navbar { background: rgba(20, 20, 20, 0.95) !important; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .navbar-brand { font-weight: 700; background: -webkit-linear-gradient(45deg, #00d2ff, #3a7bd5); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Стилі для карток */
+        .info-card { border: none; border-radius: 20px; transition: transform 0.3s; }
+        .info-card:hover { transform: translateY(-5px); }
+        
+        /* Градієнтний текст */
+        .text-gradient { background: -webkit-linear-gradient(45deg, #11998e, #38ef7d); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        /* Іконки в списках */
+        .icon-box {
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 10px;
+            margin-right: 15px;
+        }
+
+        /* Сніг */
+        .snowflake { position: fixed; top: -10px; color: #a6d8ff; font-size: 1em; text-shadow: 0 0 1px #000; user-select: none; pointer-events: none; z-index: 9999; animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+        @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    
+    <!-- НАВІГАЦІЯ -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"><i class="bi bi-arrow-left"></i> На головну</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        
+        <!-- ВАРІАНТ 1: ПРО НАС -->
+        {% if page == 'about' %}
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card info-card shadow-lg p-4 p-md-5 bg-white">
+                    <div class="text-center mb-5">
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 mb-3">Про компанію</span>
+                        <h1 class="fw-bold display-5">Ми створюємо майбутнє <br><span class="text-gradient">разом з вами</span></h1>
+                    </div>
+                    
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <p class="lead text-muted">Ласкаво просимо до <strong>TechnoShop</strong> — вашого надійного партнера у світі сучасної електроніки!</p>
+                            <p class="text-secondary">Ми почали свою роботу у 2025 році як амбітний стартап, який переріс у справжній зручний сервіс. Наша мета — зробити покупку техніки простою, швидкою та приємною.</p>
+                        </div>
+                        <div class="col-md-6 mt-4 mt-md-0">
+                            <div class="bg-light p-4 rounded-4">
+                                <h5 class="fw-bold mb-3">Чому обирають нас:</h5>
+                                <ul class="list-unstyled">
+                                    <li class="d-flex align-items-center mb-3">
+                                        <div class="icon-box bg-success bg-opacity-10 text-success"><i class="bi bi-check-lg"></i></div>
+                                        <span>Тільки оригінальна продукція</span>
+                                    </li>
+                                    <li class="d-flex align-items-center mb-3">
+                                        <div class="icon-box bg-info bg-opacity-10 text-info"><i class="bi bi-tags-fill"></i></div>
+                                        <span>Найкращі ціни на ринку</span>
+                                    </li>
+                                    <li class="d-flex align-items-center">
+                                        <div class="icon-box bg-warning bg-opacity-10 text-warning"><i class="bi bi-heart-fill"></i></div>
+                                        <span>Клієнтоорієнтований сервіс</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ВАРІАНТ 2: ДОСТАВКА -->
+        {% if page == 'delivery' %}
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card info-card shadow-lg p-4 p-md-5 bg-white">
+                    <div class="text-center mb-5">
+                        <h1 class="fw-bold"><span class="text-success">🚚 Доставка</span> та <span class="text-primary">💳 Оплата</span></h1>
+                        <p class="text-muted">Максимально зручно для вас</p>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Доставка -->
+                        <div class="col-md-6">
+                            <div class="h-100 p-4 border rounded-4 bg-light bg-opacity-50">
+                                <h4 class="fw-bold mb-4"><i class="bi bi-box-seam text-success me-2"></i> Як отримати?</h4>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="icon-box bg-white shadow-sm text-danger"><i class="bi bi-truck"></i></div>
+                                    <div><strong>Нова Пошта</strong> <br> <small class="text-muted">1-2 дні по Україні</small></div>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="icon-box bg-white shadow-sm text-warning"><i class="bi bi-mailbox"></i></div>
+                                    <div><strong>Укрпошта</strong> <br> <small class="text-muted">3-5 днів (економно)</small></div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box bg-white shadow-sm text-primary"><i class="bi bi-bicycle"></i></div>
+                                    <div><strong>Кур'єр</strong> <br> <small class="text-muted">До дверей по Львову</small></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Оплата -->
+                        <div class="col-md-6">
+                            <div class="h-100 p-4 border rounded-4 bg-light bg-opacity-50">
+                                <h4 class="fw-bold mb-4"><i class="bi bi-wallet2 text-primary me-2"></i> Як оплатити?</h4>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="icon-box bg-white shadow-sm text-dark"><i class="bi bi-credit-card-2-front"></i></div>
+                                    <div><strong>Карткою на сайті</strong> <br> <small class="text-muted">Visa / Mastercard / Google Pay</small></div>
+                                </div>
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="icon-box bg-white shadow-sm text-success"><i class="bi bi-cash-coin"></i></div>
+                                    <div><strong>При отриманні</strong> <br> <small class="text-muted">Накладений платіж</small></div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box bg-white shadow-sm text-info"><i class="bi bi-bank"></i></div>
+                                    <div><strong>IBAN</strong> <br> <small class="text-muted">Безготівковий розрахунок</small></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ВАРІАНТ 3: КОНТАКТИ -->
+        {% if page == 'contacts' %}
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card info-card shadow-lg border-0 text-white overflow-hidden" style="background: linear-gradient(135deg, #2d3436 0%, #000000 100%);">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-5">
+                            <h1 class="fw-bold">📞 Наші контакти</h1>
+                            <p class="text-white-50">Ми завжди на зв'язку</p>
+                        </div>
+
+                        <div class="row gy-4">
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-4 bg-white bg-opacity-10 h-100">
+                                    <h5 class="fw-bold mb-3 text-info"><i class="bi bi-headset me-2"></i> Підтримка</h5>
+                                    <p class="mb-1"><strong class="text-white-50">Телефон:</strong> <br> +38 (099) 123-45-67</p>
+                                    <p class="mb-0"><strong class="text-white-50">Email:</strong> <br> support@technoshop.com</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-4 bg-white bg-opacity-10 h-100">
+                                    <h5 class="fw-bold mb-3 text-warning"><i class="bi bi-geo-alt-fill me-2"></i> Офіс</h5>
+                                    <p class="mb-1"><strong class="text-white-50">Адреса:</strong> <br> м. Львів, вул. Студентська, 1</p>
+                                    <p class="mb-0"><strong class="text-white-50">Графік:</strong> <br> Пн-Нд: 09:00 - 20:00</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 text-center">
+                            <p class="text-white-50 mb-3">Знайди нас у соцмережах:</p>
+                            <a href="#" class="btn btn-outline-light rounded-circle mx-2" style="width: 45px; height: 45px;"><i class="bi bi-instagram"></i></a>
+                            <a href="#" class="btn btn-outline-light rounded-circle mx-2" style="width: 45px; height: 45px;"><i class="bi bi-telegram"></i></a>
+                            <a href="#" class="btn btn-outline-light rounded-circle mx-2" style="width: 45px; height: 45px;"><i class="bi bi-facebook"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- ПІДВАЛ -->
+    <footer class="bg-dark text-white py-5 mt-auto">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-uppercase mb-3"><i class="bi bi-cpu-fill"></i> TechnoShop</h5>
+                    <p class="text-white-50 small">Твій надійний провідник у світ сучасної електроніки.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h6 class="fw-bold text-uppercase mb-3">Навігація</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/info/about" class="text-white-50 text-decoration-none hover-white">Про нас</a></li>
+                        <li><a href="/info/delivery" class="text-white-50 text-decoration-none hover-white">Доставка</a></li>
+                        <li><a href="/info/contacts" class="text-white-50 text-decoration-none hover-white">Контакти</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="fs-4">
+                        <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-telegram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-4 pt-4 text-center text-white-50 small">
+                &copy; 2025 TechnoShop.
+            </div>
+        </div>
+    </footer>
+
+    <!-- СКРИПТИ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const snowflakeCount = 50;
+        function createSnowflake() {
+            const snow = document.createElement('div'); snow.innerHTML = '❄'; snow.classList.add('snowflake');
+            const startLeft = Math.random() * window.innerWidth;
+            const duration = Math.random() * 3 + 2; const size = Math.random() * 20 + 10; const opacity = Math.random() * 0.5 + 0.3;
+            snow.style.left = startLeft + 'px'; snow.style.animationDuration = duration + 's'; snow.style.fontSize = size + 'px'; snow.style.opacity = opacity;
+            document.body.appendChild(snow); setTimeout(() => { snow.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>

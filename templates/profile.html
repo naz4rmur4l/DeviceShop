@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Мій кабінет | TechnoShop</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Іконки -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; color: #2d3436; }
+        
+        .navbar { background: rgba(20, 20, 20, 0.95) !important; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .navbar-brand { font-weight: 700; background: -webkit-linear-gradient(45deg, #00d2ff, #3a7bd5); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .btn-gradient { background: linear-gradient(45deg, #11998e, #38ef7d); border: none; color: white; font-weight: 600; transition: 0.3s; }
+        .btn-gradient:hover { background: linear-gradient(45deg, #38ef7d, #11998e); color: white; box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4); }
+
+        .avatar-circle {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.3);
+        }
+
+        .table-rounded { border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        
+        /* Сніг */
+        .snowflake { position: fixed; top: -10px; color: #a6d8ff; font-size: 1em; text-shadow: 0 0 1px #000; user-select: none; pointer-events: none; z-index: 9999; animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+        @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    
+    <!-- НАВІГАЦІЯ -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"><i class="bi bi-arrow-left"></i> На головну</a>
+            <a href="/logout" class="btn btn-outline-danger btn-sm rounded-pill px-4">Вийти</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        
+        <!-- КАРТКА ПРОФІЛЮ -->
+        <div class="card shadow border-0 rounded-4 mb-5 overflow-hidden">
+            <div class="card-body p-4 p-md-5">
+                <div class="row align-items-center">
+                    <div class="col-md-auto text-center mb-3 mb-md-0">
+                        <div class="avatar-circle mx-auto">
+                            {{ user.username[0].upper() }}
+                        </div>
+                    </div>
+                    <div class="col-md ps-md-4 text-center text-md-start">
+                        <h2 class="fw-bold mb-1">{{ user.username }}</h2>
+                        <p class="text-muted mb-2"><i class="bi bi-envelope"></i> {{ user.email }}</p>
+                        <div>
+                            {% if user.is_admin %}
+                                <span class="badge bg-danger rounded-pill px-3 py-2">🛡️ Адміністратор</span>
+                            {% else %}
+                                <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">👤 Постійний клієнт</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЗАГОЛОВОК ІСТОРІЇ -->
+        <div class="d-flex align-items-center mb-4">
+            <h3 class="fw-bold m-0">📦 Історія замовлень</h3>
+            {% if orders %}
+                <span class="badge bg-secondary rounded-pill ms-3">{{ orders|length }}</span>
+            {% endif %}
+        </div>
+
+        {% if orders %}
+            <div class="table-responsive table-rounded bg-white">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th class="py-3 ps-4">№</th>
+                            <th class="py-3">Дата</th>
+                            <th class="py-3">Товари</th>
+                            <th class="py-3">Сума</th>
+                            <th class="py-3 pe-4 text-end">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-muted">#{{ order.id }}</td>
+                            <td>{{ order.date.strftime('%d.%m.%Y') }}</td>
+                            <td>
+                                <small class="text-dark d-inline-block text-truncate" style="max-width: 250px;">
+                                    {{ order.items_list }}
+                                </small>
+                            </td>
+                            <td class="fw-bold text-primary">{{ order.total_price }} грн</td>
+                            <td class="text-end pe-4">
+                                <!-- СТАТУСИ -->
+                                {% if order.status == 'Нове' %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill">🔴 Нове</span>
+                                {% elif order.status == 'В обробці' %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill">🟡 В обробці</span>
+                                {% elif order.status == 'Відправлено' %}
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill">🚚 Відправлено</span>
+                                {% elif order.status == 'Виконано' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill">✅ Виконано</span>
+                                {% elif order.status == 'Скасовано' %}
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill">❌ Скасовано</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark border rounded-pill">{{ order.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <!-- ПУСТИЙ СТАН -->
+            <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+                <div class="mb-3">
+                    <i class="bi bi-basket3 text-muted opacity-25" style="font-size: 4rem;"></i>
+                </div>
+                <h4 class="fw-bold text-muted">Замовлень поки немає</h4>
+                <p class="text-muted mb-4">Ви ще нічого не замовляли. Саме час обрати щось новеньке!</p>
+                <a href="/" class="btn btn-gradient rounded-pill px-5 shadow">Перейти до каталогу</a>
+            </div>
+        {% endif %}
+        
+    </div>
+
+    <!-- ПІДВАЛ -->
+    <footer class="bg-dark text-white py-5 mt-auto">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-uppercase mb-3"><i class="bi bi-cpu-fill"></i> TechnoShop</h5>
+                    <p class="text-white-50 small">Твій надійний провідник у світ сучасної електроніки.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h6 class="fw-bold text-uppercase mb-3">Навігація</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/info/about" class="text-white-50 text-decoration-none hover-white">Про нас</a></li>
+                        <li><a href="/info/delivery" class="text-white-50 text-decoration-none hover-white">Доставка</a></li>
+                        <li><a href="/info/contacts" class="text-white-50 text-decoration-none hover-white">Контакти</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="fs-4">
+                        <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-telegram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-4 pt-4 text-center text-white-50 small">
+                &copy; 2025 TechnoShop.
+            </div>
+        </div>
+    </footer>
+
+    <!-- СКРИПТИ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Сніг
+        const snowflakeCount = 50;
+        function createSnowflake() {
+            const snow = document.createElement('div'); snow.innerHTML = '❄'; snow.classList.add('snowflake');
+            const startLeft = Math.random() * window.innerWidth;
+            const duration = Math.random() * 3 + 2; const size = Math.random() * 20 + 10; const opacity = Math.random() * 0.5 + 0.3;
+            snow.style.left = startLeft + 'px'; snow.style.animationDuration = duration + 's'; snow.style.fontSize = size + 'px'; snow.style.opacity = opacity;
+            document.body.appendChild(snow); setTimeout(() => { snow.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>

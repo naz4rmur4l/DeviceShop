@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechnoShop | Магазин майбутнього</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Іконки -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+    
+    <style>
+        /* --- ГЛОБАЛЬНІ СТИЛІ --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #2d3436;
+        }
+
+        /* --- НАВІГАЦІЯ --- */
+        .navbar {
+            background: rgba(20, 20, 20, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: white !important; /* Робимо текст і іконку білими */
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3); /* Легке світіння (необов'язково) */
+        }
+
+        /* --- АБСОЛЮТНЕ ЦЕНТРУВАННЯ ПОШУКУ (FIX) --- */
+        @media (min-width: 992px) {
+            .navbar .container-fluid, .navbar .container {
+                position: relative; /* База для позиціонування */
+            }
+            
+            .search-absolute {
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%); /* Зсув рівно на половину своєї ширини назад */
+                width: 100%;
+                max-width: 500px;
+                z-index: 10;
+                margin: 0 !important; /* Прибираємо всі відступи, щоб не збивали центр */
+            }
+        }
+
+        /* --- HERO БАНЕР --- */
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+            border-radius: 0 0 50px 50px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 30px rgba(118, 75, 162, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute; top: -50px; right: -50px; width: 300px; height: 300px;
+            background: rgba(255, 255, 255, 0.1); border-radius: 50%;
+        }
+
+        /* --- КАРТКИ ТОВАРІВ --- */
+        .product-card {
+            border: none;
+            border-radius: 20px;
+            background: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
+        }
+        .card-img-top { transition: transform 0.5s ease; }
+        .product-card:hover .card-img-top { transform: scale(1.05); }
+
+        /* --- КНОПКИ --- */
+        .btn-gradient {
+            background: linear-gradient(45deg, #11998e, #38ef7d);
+            border: none; color: white; font-weight: 600; transition: 0.3s;
+        }
+        .btn-gradient:hover {
+            background: linear-gradient(45deg, #38ef7d, #11998e);
+            color: white; box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        /* --- БОКОВА ПАНЕЛЬ --- */
+        .offcanvas {
+            border-top-left-radius: 20px; border-bottom-left-radius: 20px;
+            transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        .offcanvas-header { background: #2d3436; color: white; }
+        .list-group-item-action:hover {
+            background-color: #f1f2f6; color: #764ba2; font-weight: 600; padding-left: 25px; transition: 0.3s;
+        }
+
+        /* Сніжинки */
+        .snowflake {
+            position: fixed; top: -10px; color: #a6d8ff; font-size: 1em; text-shadow: 0 0 1px #000;
+            user-select: none; pointer-events: none; z-index: 9999;
+            animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- НАВІГАЦІЯ -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"> <i class="bi bi-controller"></i> TechnoShop </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                
+                <!-- ПОШУК (АБСОЛЮТНО ПО ЦЕНТРУ) -->
+<form class="d-flex search-absolute my-2 my-lg-0 align-items-center bg-white rounded-pill p-1 shadow-sm" 
+      action="/" method="GET">
+    
+    <input type="hidden" name="category" value="{{ request.args.get('category', '') }}">
+    
+    <input class="form-control border-0 rounded-pill ps-3" type="search" name="q" 
+           placeholder="Я шукаю..." value="{{ request.args.get('q', '') }}">
+    
+    <button class="btn btn-dark rounded-pill me-1" type="submit"><i class="bi bi-search"></i></button>
+
+    <select name="sort" class="form-select border-0 text-muted ps-2" 
+            style="width: 140px; cursor: pointer; border-left: 1px solid #eee !important; border-radius: 0 50rem 50rem 0 !important;" 
+            onchange="this.form.submit()">
+        <option value="" disabled selected>Сортування</option>
+        <option value="cheap" {% if request.args.get('sort') == 'cheap' %}selected{% endif %}>▼ Дешевші</option>
+        <option value="expensive" {% if request.args.get('sort') == 'expensive' %}selected{% endif %}>▲ Дорожчі</option>
+    </select>
+</form>
+
+                <!-- ПРАВІ КНОПКИ (Притиснуті вправо ms-auto) -->
+                <div class="d-flex align-items-center ms-auto" style="z-index: 20;">
+                    <a href="/cart" class="btn btn-outline-light btn-sm me-3 position-relative rounded-circle p-2" title="Кошик" style="width: 40px; height: 40px;">
+                        <i class="bi bi-cart-fill"></i>
+                    </a>
+
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin %}
+                            <a href="/create" class="btn btn-gradient btn-sm me-3 rounded-pill px-3 shadow-sm" title="Додати товар">➕ Додати</a>
+                        {% endif %}
+
+                        <div class="dropdown me-3">
+                            <button class="btn btn-outline-light btn-sm dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown">
+                                👤 {{ current_user.username }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2">
+                                {% if current_user.is_admin %}
+                                    <li><a class="dropdown-item fw-bold text-danger" href="/admin">🛡️ Адмінка</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="/profile">Мій кабінет</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="/logout">Вийти</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="/login" class="btn btn-gradient btn-sm px-4 rounded-pill me-3 shadow-sm">Вхід</a>
+                    {% endif %}
+
+                    <button class="btn btn-outline-light border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight">
+                        <i class="bi bi-list fs-3"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ПОВІДОМЛЕННЯ (Центровані) -->
+    <div class="container mt-3" style="position: absolute; z-index: 1000; left: 50%; transform: translateX(-50%); width: auto;">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert alert-success alert-dismissible fade show shadow rounded-pill px-5" role="alert">
+                    {{ messages[0] }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- HERO БАНЕР -->
+    {% if not request.args.get('category') and not request.args.get('q') %}
+    <header class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">Онови свій сетап сьогодні!</h1>
+            <p class="lead mb-4 opacity-75">Найкращі гаджети за найкращими цінами. Гарантія якості.</p>
+            <a href="#products" class="btn btn-light btn-lg rounded-pill px-5 fw-bold text-primary shadow" style="min-width: 200px;">Дивитись каталог</a>
+        </div>
+    </header>
+    {% endif %}
+
+    <!-- БОКОВА ПАНЕЛЬ -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight">
+        <div class="offcanvas-header p-4">
+            <h5 class="offcanvas-title fw-bold"><i class="bi bi-grid-fill text-primary"></i> Категорії</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-0">
+            <div class="list-group list-group-flush">
+                <a href="/" class="list-group-item list-group-item-action py-3 border-0">🏠 Всі товари</a>
+                <a href="/?category=Ноутбуки&sort={{ request.args.get('sort', '') }}" class="list-group-item list-group-item-action py-3 border-0">💻 Ноутбуки</a>
+                <a href="/?category=Смартфони&sort={{ request.args.get('sort', '') }}" class="list-group-item list-group-item-action py-3 border-0">📱 Смартфони</a>
+                <a href="/?category=Навушники&sort={{ request.args.get('sort', '') }}" class="list-group-item list-group-item-action py-3 border-0">🎧 Навушники</a>
+                <a href="/?category=Аксесуари&sort={{ request.args.get('sort', '') }}" class="list-group-item list-group-item-action py-3 border-0">🖱️ Аксесуари</a>
+                <a href="/?category=Монітори&sort={{ request.args.get('sort', '') }}" class="list-group-item list-group-item-action py-3 border-0">🖥️ Монітори</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНИЙ КОНТЕНТ -->
+    <div class="container mb-5" id="products">
+        {% if request.args.get('category') %}
+            <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded-4 shadow-sm">
+                <h4 class="m-0">Категорія: <span class="text-primary">{{ request.args.get('category') }}</span></h4>
+                <a href="/" class="btn btn-sm btn-outline-secondary rounded-pill px-3">✕ Скинути</a>
+            </div>
+        {% elif request.args.get('q') %}
+            <div class="mb-4">
+                <h4>Результати пошуку: "{{ request.args.get('q') }}"</h4>
+            </div>
+        {% else %}
+            <h2 class="text-center mb-5 fw-bold position-relative">
+                Популярні товари
+                <span style="display: block; width: 60px; height: 4px; background: #764ba2; margin: 10px auto; border-radius: 2px;"></span>
+            </h2>
+        {% endif %}
+        
+        <div class="row">
+            {% for product in products %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 product-card shadow-sm">
+                    <!-- Лейбл Новинка -->
+                    {% if loop.index <= 3 and not request.args.get('category') %}
+                        <span class="position-absolute top-0 start-0 badge bg-danger m-3 rounded-pill px-3 py-2 shadow" style="z-index: 10;">🔥 HOT</span>
+                    {% endif %}
+                    
+                    <a href="/product/{{ product.id }}" class="img-link p-4 d-block text-center bg-white">
+                        <img src="{{ product.image.split(',')[0] }}" class="card-img-top" alt="{{ product.name }}" 
+                             style="height: 220px; width: 100%; object-fit: contain;">
+                    </a>
+
+                    <div class="card-body d-flex flex-column bg-light bg-opacity-25">
+                        <div class="mb-2">
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill border">{{ product.category }}</span>
+                        </div>
+                        
+                        <a href="/product/{{ product.id }}" class="text-decoration-none text-dark">
+                            <h5 class="card-title fw-bold">{{ product.name }}</h5>
+                        </a>
+                        
+                        <p class="card-text text-muted small flex-grow-1 text-truncate">{{ product.desc }}</p>
+                        
+                        <hr class="opacity-25">
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <h4 class="text-primary fw-bold mb-0">{{ product.price }} <small class="fs-6 text-muted">грн</small></h4>
+                            
+                            {% if current_user.is_authenticated and current_user.is_admin %}
+                                <div>
+                                    <a href="/edit/{{ product.id }}" class="btn btn-sm btn-outline-warning rounded-circle"><i class="bi bi-pencil-fill"></i></a>
+                                    <a href="/delete/{{ product.id }}" class="btn btn-sm btn-outline-danger rounded-circle" onclick="return confirm('Видалити?')"><i class="bi bi-trash-fill"></i></a>
+                                </div>
+                            {% else %}
+                                <a href="/product/{{ product.id }}" class="btn btn-outline-primary rounded-pill btn-sm px-3">Детальніше</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ПІДВАЛ -->
+    <footer class="bg-dark text-white py-5 mt-auto">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-uppercase mb-3"><i class="bi bi-cpu-fill"></i> TechnoShop</h5>
+                    <p class="text-white-50 small">Твій надійний провідник у світ сучасної електроніки. Найкращі ціни та сервіс.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h6 class="fw-bold text-uppercase mb-3">Навігація</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/info/about" class="text-white-50 text-decoration-none hover-white">Про нас</a></li>
+                        <li><a href="/info/delivery" class="text-white-50 text-decoration-none hover-white">Доставка</a></li>
+                        <li><a href="/info/contacts" class="text-white-50 text-decoration-none hover-white">Контакти</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 text-end">
+                    <h6 class="fw-bold text-uppercase mb-3">Ми в соцмережах</h6>
+                    <div class="fs-4">
+                        <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white me-3"><i class="bi bi-telegram"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-facebook"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-4 pt-4 text-center text-white-50 small">
+                &copy; 2025 TechnoShop.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert-dismissible');
+            if (alerts.length > 0) {
+                setTimeout(function() {
+                    alerts.forEach(function(alert) {
+                        alert.style.transition = "opacity 0.5s ease";
+                        alert.style.opacity = "0";
+                        setTimeout(function() { alert.remove(); }, 500); 
+                    });
+                }, 3000);
+            }
+        });
+
+        const snowflakeCount = 50;
+        function createSnowflake() {
+            const snow = document.createElement('div');
+            snow.innerHTML = '❄';
+            snow.classList.add('snowflake');
+            const startLeft = Math.random() * window.innerWidth;
+            const duration = Math.random() * 3 + 2;
+            const size = Math.random() * 20 + 10;
+            const opacity = Math.random() * 0.5 + 0.3;
+            snow.style.left = startLeft + 'px';
+            snow.style.animationDuration = duration + 's';
+            snow.style.fontSize = size + 'px';
+            snow.style.opacity = opacity;
+            document.body.appendChild(snow);
+            setTimeout(() => { snow.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>

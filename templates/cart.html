@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Мій кошик | TechnoShop</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Іконки -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+    
+    <style>
+        /* --- ГЛОБАЛЬНІ СТИЛІ --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #2d3436;
+        }
+
+        /* --- НАВІГАЦІЯ --- */
+        .navbar {
+            background: rgba(20, 20, 20, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            background: -webkit-linear-gradient(45deg, #00d2ff, #3a7bd5);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- КНОПКИ (Градієнт) --- */
+        .btn-gradient {
+            background: linear-gradient(45deg, #11998e, #38ef7d);
+            border: none;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-gradient:hover {
+            background: linear-gradient(45deg, #38ef7d, #11998e);
+            color: white;
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        /* --- СНІЖИНКИ --- */
+        .snowflake {
+            position: fixed; top: -10px; color: #a6d8ff; font-size: 1em; text-shadow: 0 0 1px #000;
+            user-select: none; pointer-events: none; z-index: 9999;
+            animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- НАВІГАЦІЯ -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"><i class="bi bi-arrow-left"></i> Продовжити покупки</a>
+            
+            <div class="d-flex align-items-center">
+                {% if current_user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light btn-sm dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown">
+                            👤 {{ current_user.username }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2">
+                            <li><a class="dropdown-item" href="/profile">Мій кабінет</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout">Вийти</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="/login" class="btn btn-outline-light btn-sm px-4 rounded-pill">Вхід</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- ПОВІДОМЛЕННЯ -->
+    <div class="container mt-3" style="position: absolute; z-index: 1000; left: 50%; transform: translateX(-50%); width: auto;">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert alert-success alert-dismissible fade show shadow rounded-pill px-5" role="alert">
+                    {{ messages[0] }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ОСНОВНИЙ КОНТЕНТ -->
+    <div class="container mt-5 mb-5">
+        <div class="d-flex align-items-center mb-4">
+            <h2 class="fw-bold m-0"> Ваш кошик</h2>
+            {% if products %}
+                <span class="badge bg-primary rounded-pill ms-3">{{ products|length }} товарів</span>
+            {% endif %}
+        </div>
+
+        {% if products %}
+            <div class="card shadow border-0 rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4 py-3">Фото</th>
+                                    <th class="py-3">Назва товару</th>
+                                    <th class="py-3">Ціна</th>
+                                    <th class="py-3 text-end pe-4">Дія</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="bg-white border rounded-3 p-1 d-inline-block shadow-sm">
+                                            <img src="{{ product.image.split(',')[0] }}" 
+                                                 style="height: 60px; width: 60px; object-fit: contain;">
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        <a href="/product/{{ product.id }}" class="text-decoration-none text-dark fw-bold">
+                                            {{ product.name }}
+                                        </a>
+                                        <br>
+                                        <small class="text-muted">{{ product.category }}</small>
+                                    </td>
+                                    <td class="py-3 fw-bold text-primary">{{ product.price }} грн</td>
+                                    <td class="text-end pe-4 py-3">
+                                        <a href="/remove_from_cart/{{ product.id }}" 
+                                           class="btn btn-outline-danger btn-sm rounded-circle shadow-sm"
+                                           style="width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center;"
+                                           title="Видалити цей товар">
+                                            <i class="bi bi-x-lg"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- НИЖНЯ ПАНЕЛЬ З СУМОЮ -->
+                <div class="card-footer bg-white p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <a href="/clear_cart" class="text-secondary text-decoration-none small hover-underline">
+                                <i class="bi bi-trash"></i> Очистити кошик повністю
+                            </a>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <div class="d-flex justify-content-between justify-content-md-end align-items-center mb-3">
+                                <span class="text-muted me-3">Разом до сплати:</span>
+                                <span class="fs-3 fw-bold text-dark">{{ total }} <small class="fs-6 text-muted">грн</small></span>
+                            </div>
+                            <button type="button" class="btn btn-gradient btn-lg rounded-pill px-5 shadow" data-bs-toggle="modal" data-bs-target="#checkoutModal">
+                                ✅ Оформити замовлення
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- ПУСТИЙ КОШИК -->
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-cart-x text-muted opacity-25" style="font-size: 5rem;"></i>
+                </div>
+                <h3 class="fw-bold text-muted mb-3">Кошик порожній 😢</h3>
+                <p class="text-muted mb-4">Ви ще нічого не додали. Перегляньте наш каталог, там багато цікавого!</p>
+                <a href="/" class="btn btn-gradient rounded-pill px-5 shadow">Перейти до товарів</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- =========================== -->
+    <!--      МОДАЛЬНЕ ВІКНО         -->
+    <!-- =========================== -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4 overflow-hidden">
+                <div class="modal-header text-white p-4" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-bag-check-fill me-2"></i> Оформлення замовлення</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="/checkout" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">Прізвище та Ім'я</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-person"></i></span>
+                                <input type="text" name="name" class="form-control bg-light border-0 py-2" 
+                                       value="{% if current_user.is_authenticated %}{{ current_user.username }}{% endif %}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">Номер телефону</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-telephone"></i></span>
+                                <input type="tel" name="phone" class="form-control bg-light border-0 py-2" placeholder="+38 (0XX) XXX-XX-XX" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold">Адреса доставки</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-truck"></i></span>
+                                <input type="text" name="address" class="form-control bg-light border-0 py-2" placeholder="Місто, Відділення №..." required>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded-3">
+                            <span class="text-muted">Сума до сплати:</span>
+                            <span class="fs-4 fw-bold text-success">{{ total }} грн</span>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-dark rounded-pill py-3 fw-bold shadow">
+                                Підтвердити замовлення
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ПІДВАЛ -->
+    <footer class="bg-dark text-white py-5 mt-auto">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-uppercase mb-3"><i class="bi bi-cpu-fill"></i> TechnoShop</h5>
+                    <p class="text-white-50 small">Твій надійний провідник у світ сучасної електроніки.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h6 class="fw-bold text-uppercase mb-3">Навігація</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/info/about" class="text-white-50 text-decoration-none hover-white">Про нас</a></li>
+                        <li><a href="/info/delivery" class="text-white-50 text-decoration-none hover-white">Доставка</a></li>
+                        <li><a href="/info/contacts" class="text-white-50 text-decoration-none hover-white">Контакти</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="fs-4">
+                        <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-telegram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-4 pt-4 text-center text-white-50 small">
+                &copy; 2025 TechnoShop.
+            </div>
+        </div>
+    </footer>
+
+    <!-- СКРИПТИ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Автозакриття повідомлень
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert-dismissible');
+            if (alerts.length > 0) {
+                setTimeout(function() {
+                    alerts.forEach(function(alert) {
+                        alert.style.transition = "opacity 0.5s ease";
+                        alert.style.opacity = "0";
+                        setTimeout(function() { alert.remove(); }, 500); 
+                    });
+                }, 3000);
+            }
+        });
+
+        // Сніг
+        const snowflakeCount = 50;
+        function createSnowflake() {
+            const snow = document.createElement('div');
+            snow.innerHTML = '❄';
+            snow.classList.add('snowflake');
+            const startLeft = Math.random() * window.innerWidth;
+            const duration = Math.random() * 3 + 2;
+            const size = Math.random() * 20 + 10;
+            const opacity = Math.random() * 0.5 + 0.3;
+            snow.style.left = startLeft + 'px';
+            snow.style.animationDuration = duration + 's';
+            snow.style.fontSize = size + 'px';
+            snow.style.opacity = opacity;
+            document.body.appendChild(snow);
+            setTimeout(() => { snow.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>

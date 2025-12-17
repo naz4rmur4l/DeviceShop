@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.name }} | TechnoShop</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Іконки -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+    
+    <style>
+        /* --- СТИЛІ ДЛЯ КАРУСЕЛІ --- */
+.carousel-inner {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Плавні переходи для каруселі */
+.carousel-item {
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Альтернативний спосіб (якщо стандартний не працює) */
+.carousel-item-next,
+.carousel-item-prev,
+.carousel-item.active {
+    transition: transform 0.3s ease-in-out;
+}
+        /* --- ГЛОБАЛЬНІ СТИЛІ (Як на головній) --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #2d3436;
+        }
+
+        /* --- НАВІГАЦІЯ --- */
+        .navbar {
+            background: rgba(20, 20, 20, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            background: -webkit-linear-gradient(45deg, #00d2ff, #3a7bd5);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- КНОПКИ (Градієнт) --- */
+        .btn-gradient {
+            background: linear-gradient(45deg, #11998e, #38ef7d);
+            border: none;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .btn-gradient:hover {
+            background: linear-gradient(45deg, #38ef7d, #11998e);
+            color: white;
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        /* --- СТИЛІ ДЛЯ ЗУМУ --- */
+        .zoom-wrapper {
+            overflow: hidden;
+            border-radius: 20px; /* Заокруглення як у дизайні */
+            cursor: crosshair;
+            position: relative;
+            background: white;
+        }
+        .zoom-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            transition: transform 0.2s ease-out;
+            transform-origin: center center;
+        }
+        .zoom-wrapper:hover .zoom-img {
+            transform: scale(1.5);
+        }
+
+        /* --- КАРТКИ СХОЖИХ ТОВАРІВ --- */
+        .product-card {
+            border: none;
+            border-radius: 20px;
+            background: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        /* Зірочки */
+        .text-warning { color: #ffc107 !important; }
+
+        /* Сніжинки */
+        .snowflake {
+            position: fixed; top: -10px; color: #a6d8ff; font-size: 1em; text-shadow: 0 0 1px #000;
+            user-select: none; pointer-events: none; z-index: 9999;
+            animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    
+    <!-- НАВІГАЦІЯ -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand fs-4" href="/"><i class="bi bi-arrow-left"></i> На головну</a>
+            
+            <div class="d-flex align-items-center">
+                <!-- Кошик -->
+                <a href="/cart" class="btn btn-outline-light btn-sm me-3 position-relative rounded-circle p-2" title="Кошик" style="width: 40px; height: 40px;">
+                    <i class="bi bi-cart-fill"></i>
+                </a>
+
+                <!-- Профіль -->
+                {% if current_user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light btn-sm dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown">
+                            👤 {{ current_user.username }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2">
+                            <li><a class="dropdown-item" href="/profile">Мій кабінет</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout">Вийти</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="/login" class="btn btn-gradient btn-sm px-4 rounded-pill shadow-sm">Вхід</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- ПОВІДОМЛЕННЯ -->
+    <div class="container mt-3" style="position: absolute; z-index: 1000; left: 50%; transform: translateX(-50%); width: auto;">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert alert-success alert-dismissible fade show shadow rounded-pill px-5" role="alert">
+                    {{ messages[0] }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ОСНОВНИЙ КОНТЕНТ -->
+    <div class="container mt-5 mb-5">
+        <div class="row bg-white p-5 shadow rounded-5 align-items-center position-relative">
+            
+            <!-- ЛІВА КОЛОНКА: КАРУСЕЛЬ + ЗУМ -->
+            <div class="col-md-6 mb-4">
+                <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% set images = product.image.split(',') %}
+                        {% for img in images %}
+                        <div class="carousel-item {% if loop.first %}active{% endif %}">
+                            <!-- Zoom wrapper -->
+                            <div class="zoom-wrapper d-flex justify-content-center align-items-center" style="height: 450px;">
+                                <img src="{{ img }}" class="zoom-img" alt="{{ product.name }}">
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if images|length > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon bg-dark rounded-circle p-3 bg-opacity-25"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon bg-dark rounded-circle p-3 bg-opacity-25"></span>
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="text-center mt-3 text-muted small">
+                    <i class="bi bi-zoom-in"></i> Наведіть курсор для збільшення
+                </div>
+            </div>
+
+            <!-- ПРАВА КОЛОНКА: ОПИС -->
+            <div class="col-md-6 ps-md-5">
+                <div class="mb-2">
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">{{ product.category }}</span>
+                </div>
+                
+                <h1 class="fw-bold display-6 mb-3">{{ product.name }}</h1>
+                
+                <h2 class="text-primary fw-bold mb-4 display-5">
+                    {{ product.price }} <span class="fs-4 text-muted">грн</span>
+                </h2>
+                
+                <p class="lead text-muted mb-4" style="font-size: 1rem;">{{ product.desc }}</p>
+                
+                <hr class="opacity-10 my-4">
+                
+                <h5 class="fw-bold mb-3"><i class="bi bi-gear-fill text-muted"></i> Характеристики:</h5>
+                <div class="bg-light p-4 rounded-4 mb-4">
+                    <ul class="list-unstyled mb-0">
+                        {% if product.specs %}
+                            {% for line in product.specs.split('\n') %}
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> {{ line }}</li>
+                            {% endfor %}
+                        {% else %}
+                            <li class="text-muted">Характеристики не вказані</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="/add_to_cart/{{ product.id }}" class="btn btn-gradient btn-lg rounded-pill shadow">
+                        <i class="bi bi-bag-plus-fill me-2"></i> Купити зараз
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- БЛОК ВІДГУКІВ -->
+    <div class="container mb-5">
+        <div class="card shadow border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white p-4 border-bottom">
+                <h3 class="fw-bold mb-0">⭐ Відгуки ({{ product.reviews|length }})</h3>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                
+                {% if product.reviews %}
+                    {% for review in product.reviews %}
+                    <div class="d-flex align-items-start mb-4 border-bottom pb-4">
+                        <div class="me-3">
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center fw-bold text-primary" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                                {{ review.user.username[0].upper() }}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h6 class="fw-bold mb-0">{{ review.user.username }}</h6>
+                                <small class="text-muted">{{ review.date.strftime('%d.%m.%Y') }}</small>
+                            </div>
+                            <div class="mb-2 text-warning small">
+                                {% for i in range(review.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+                                {% for i in range(5 - review.rating) %}<i class="bi bi-star"></i>{% endfor %}
+                            </div>
+                            <p class="mb-1 text-secondary">{{ review.text }}</p>
+                            
+                            <!-- КНОПКИ УПРАВЛІННЯ -->
+                            <div class="d-flex gap-2 mt-2">
+                                {% if current_user.is_authenticated and current_user.id == review.user_id %}
+                                    <a href="/edit_review/{{ review.id }}" class="text-primary text-decoration-none small fw-bold">
+                                        <i class="bi bi-pencil-square"></i> Редагувати
+                                    </a>
+                                {% endif %}
+                                {% if current_user.is_authenticated and (current_user.id == review.user_id or current_user.is_admin) %}
+                                    <a href="/delete_review/{{ review.id }}" class="text-danger text-decoration-none small fw-bold" onclick="return confirm('Видалити?')">
+                                        <i class="bi bi-trash"></i> Видалити
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-chat-square-text text-muted fs-1 opacity-25"></i>
+                        <p class="text-muted mt-2">Ще немає відгуків. Будьте першим!</p>
+                    </div>
+                {% endif %}
+
+                <!-- ФОРМА -->
+                {% if current_user.is_authenticated %}
+                <div class="mt-5 p-4 bg-light rounded-4">
+                    <h5 class="fw-bold mb-3">Залишити відгук</h5>
+                    <form action="/create_review/{{ product.id }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Оцінка</label>
+                            <select name="rating" class="form-select border-0 shadow-sm w-auto">
+                                <option value="5">⭐⭐⭐⭐⭐</option>
+                                <option value="4">⭐⭐⭐⭐</option>
+                                <option value="3">⭐⭐⭐</option>
+                                <option value="2">⭐⭐</option>
+                                <option value="1">⭐</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Ваш коментар</label>
+                            <textarea name="text" class="form-control border-0 shadow-sm" rows="3" placeholder="Розкажіть про свої враження..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-dark rounded-pill px-4">Надіслати</button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="mt-4 alert alert-light border shadow-sm rounded-4 text-center">
+                    Щоб залишити відгук, будь ласка, <a href="/login" class="fw-bold text-decoration-none">увійдіть</a>.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- СХОЖІ ТОВАРИ -->
+    {% if related %}
+    <div class="container mb-5">
+        <h3 class="mb-4 fw-bold position-relative">
+            Також вас можуть зацікавити
+            <span style="display: block; width: 40px; height: 3px; background: #764ba2; margin-top: 5px; border-radius: 2px;"></span>
+        </h3>
+        <div class="row">
+            {% for item in related %}
+            <div class="col-6 col-md-3 mb-4">
+                <div class="card h-100 product-card shadow-sm">
+                    <a href="/product/{{ item.id }}" class="img-link p-3 d-block text-center bg-white">
+                        <img src="{{ item.image.split(',')[0] }}" class="card-img-top" alt="{{ item.name }}" 
+                             style="height: 150px; width: 100%; object-fit: contain;">
+                    </a>
+                    <div class="card-body text-center bg-light bg-opacity-25">
+                        <h6 class="card-title text-truncate">
+                            <a href="/product/{{ item.id }}" class="text-decoration-none text-dark fw-bold">{{ item.name }}</a>
+                        </h6>
+                        <p class="text-primary fw-bold mb-2">{{ item.price }} грн</p>
+                        <a href="/product/{{ item.id }}" class="btn btn-outline-primary btn-sm rounded-pill w-100">Переглянути</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ПІДВАЛ -->
+    <footer class="bg-dark text-white py-5 mt-auto">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-uppercase mb-3"><i class="bi bi-cpu-fill"></i> TechnoShop</h5>
+                    <p class="text-white-50 small">Твій надійний провідник у світ сучасної електроніки.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h6 class="fw-bold text-uppercase mb-3">Навігація</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/info/about" class="text-white-50 text-decoration-none hover-white">Про нас</a></li>
+                        <li><a href="/info/delivery" class="text-white-50 text-decoration-none hover-white">Доставка</a></li>
+                        <li><a href="/info/contacts" class="text-white-50 text-decoration-none hover-white">Контакти</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="fs-4">
+                        <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-telegram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-4 pt-4 text-center text-white-50 small">
+                &copy; 2025 TechnoShop.
+            </div>
+        </div>
+    </footer>
+
+    <!-- СКРИПТИ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Зум
+        const wrappers = document.querySelectorAll('.zoom-wrapper');
+        wrappers.forEach(wrapper => {
+            const img = wrapper.querySelector('.zoom-img');
+            wrapper.addEventListener('mousemove', function(e) {
+                const rect = wrapper.getBoundingClientRect();
+                const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                const xPercent = (x / rect.width) * 100;
+                const yPercent = (y / rect.height) * 100;
+                img.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+            });
+            wrapper.addEventListener('mouseleave', function() { img.style.transformOrigin = 'center center'; });
+        });
+
+        // Автозакриття повідомлень
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert-dismissible');
+            if (alerts.length > 0) {
+                setTimeout(function() {
+                    alerts.forEach(function(alert) {
+                        alert.style.transition = "opacity 0.5s ease";
+                        alert.style.opacity = "0";
+                        setTimeout(function() { alert.remove(); }, 500); 
+                    });
+                }, 3000);
+            }
+        });
+
+        // Сніг
+        const snowflakeCount = 50;
+        function createSnowflake() {
+            const snow = document.createElement('div');
+            snow.innerHTML = '❄';
+            snow.classList.add('snowflake');
+            const startLeft = Math.random() * window.innerWidth;
+            const duration = Math.random() * 3 + 2;
+            const size = Math.random() * 20 + 10;
+            const opacity = Math.random() * 0.5 + 0.3;
+            snow.style.left = startLeft + 'px';
+            snow.style.animationDuration = duration + 's';
+            snow.style.fontSize = size + 'px';
+            snow.style.opacity = opacity;
+            document.body.appendChild(snow);
+            setTimeout(() => { snow.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>

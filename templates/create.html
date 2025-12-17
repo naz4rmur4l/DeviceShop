@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Додати товар | TechnoShop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; color: #2d3436; }
+        .btn-gradient { background: linear-gradient(45deg, #11998e, #38ef7d); border: none; color: white; font-weight: 600; }
+        .btn-gradient:hover { background: linear-gradient(45deg, #38ef7d, #11998e); box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4); }
+        .form-control:focus, .form-select:focus { box-shadow: none; border-color: #11998e; }
+        
+        /* Сніг */
+        .snowflake { position: fixed; top: -10px; color: #a6d8ff; font-size: 1em; text-shadow: 0 0 1px #000; user-select: none; pointer-events: none; z-index: 9999; animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+        @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <nav class="navbar navbar-dark bg-dark shadow mb-5 py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/"><i class="bi bi-arrow-left"></i> Скасувати</a>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                
+                <div class="card shadow border-0 rounded-4">
+                    <div class="card-header bg-white border-0 text-center pt-4">
+                        <h4 class="fw-bold text-success"><i class="bi bi-plus-circle-fill"></i> Додавання товару</h4>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">Назва товару</label>
+                                <!-- ТУТ БУЛА ПОМИЛКА, Я ПРИБРАВ value -->
+                                <input type="text" name="name" class="form-control form-control-lg bg-light border-0" placeholder="Наприклад: iPhone 15" required>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted small fw-bold">Ціна (грн)</label>
+                                    <div class="input-group">
+                                        <!-- ТУТ ТЕЖ ЧИСТО -->
+                                        <input type="number" name="price" class="form-control bg-light border-0" placeholder="0" required>
+                                        <span class="input-group-text bg-light border-0">₴</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted small fw-bold">Категорія</label>
+                                    <select name="category" class="form-select bg-light border-0">
+                                        <option value="Ноутбуки">💻 Ноутбуки</option>
+                                        <option value="Смартфони">📱 Смартфони</option>
+                                        <option value="Навушники">🎧 Навушники</option>
+                                        <option value="Аксесуари">🖱️ Аксесуари</option>
+                                        <option value="Монітори">🖥️ Монітори</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">Короткий опис</label>
+                                <textarea name="desc" class="form-control bg-light border-0" rows="3" placeholder="Опишіть товар..." required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-bold">Характеристики (кожен з нового рядка)</label>
+                                <textarea name="specs" class="form-control bg-light border-0" rows="5" placeholder="Процесор: ...&#10;Пам'ять: ..."></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-muted small fw-bold">Зображення (назви файлів через кому)</label>
+                                <input type="text" name="image_name" class="form-control bg-light border-0" placeholder="image1.jpg, image2.jpg" required>
+                                <div class="form-text small">Переконайтеся, що файли лежать у папці static/images</div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-gradient rounded-pill py-3 fw-bold shadow-sm">Створити товар</button>
+                                <a href="/" class="btn btn-outline-secondary rounded-pill py-2">Скасувати</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const snowflakeCount = 50;
+        function createSnowflake() {
+            const snow = document.createElement('div'); snow.innerHTML = '❄'; snow.classList.add('snowflake');
+            const startLeft = Math.random() * window.innerWidth;
+            const duration = Math.random() * 3 + 2; const size = Math.random() * 20 + 10; const opacity = Math.random() * 0.5 + 0.3;
+            snow.style.left = startLeft + 'px'; snow.style.animationDuration = duration + 's'; snow.style.fontSize = size + 'px'; snow.style.opacity = opacity;
+            document.body.appendChild(snow); setTimeout(() => { snow.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>

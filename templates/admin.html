@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Адмін Панель | TechnoShop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/static/images/logo.png" type="image/x-icon">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; color: #2d3436; }
+        .navbar { background: #2d3436 !important; }
+        .stat-card { transition: transform 0.3s; border: none; border-radius: 15px; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .table-rounded { border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        
+        /* Сніг */
+        .snowflake { position: fixed; top: -10px; color: #a6d8ff; font-size: 1em; text-shadow: 0 0 1px #000; user-select: none; pointer-events: none; z-index: 9999; animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+        @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    
+    <nav class="navbar navbar-dark shadow py-3">
+        <div class="container">
+            <span class="navbar-brand fw-bold"><i class="bi bi-shield-lock-fill text-danger"></i> Панель Адміністратора</span>
+            <div class="d-flex align-items-center">
+                <span class="text-white-50 me-3 d-none d-md-inline">Привіт, {{ current_user.username }}!</span>
+                <a href="/" class="btn btn-outline-light btn-sm rounded-pill px-3">На сайт <i class="bi bi-box-arrow-up-right ms-1"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        
+        <!-- СТАТИСТИКА -->
+        <div class="row mb-5 g-4">
+            <div class="col-md-4">
+                <div class="card stat-card shadow-sm h-100 border-start border-5 border-success ps-2">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="bi bi-bag-check-fill text-success fs-3"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1">Всього замовлень</h6>
+                            <h2 class="mb-0 fw-bold">{{ orders|length }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card shadow-sm h-100 border-start border-5 border-primary ps-2">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="bi bi-cash-stack text-primary fs-3"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1">Загальний дохід</h6>
+                            <h2 class="mb-0 fw-bold">{{ orders | sum(attribute='total_price') }} <small class="fs-6">грн</small></h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="mb-4 fw-bold">📋 Останні замовлення</h4>
+        
+        {% if orders %}
+        <div class="table-responsive table-rounded bg-white">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary">
+                    <tr>
+                        <th class="py-3 ps-4">ID</th>
+                        <th class="py-3">Статус</th>
+                        <th class="py-3">Дата</th>
+                        <th class="py-3">Клієнт</th>
+                        <th class="py-3">Сума</th>
+                        <th class="py-3">Товари</th>
+                        <th class="py-3 text-end pe-4">Дії</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td class="ps-4 fw-bold">#{{ order.id }}</td>
+                        
+                        <!-- Статус -->
+                        <td>
+                            <form action="/update_order_status/{{ order.id }}" method="POST">
+                                <select name="status" 
+                                        class="form-select form-select-sm border-0 bg-light fw-bold
+                                        {% if order.status == 'Нове' %}text-danger
+                                        {% elif order.status == 'Виконано' %}text-success
+                                        {% else %}text-warning{% endif %}" 
+                                        style="width: auto; min-width: 140px; cursor: pointer;"
+                                        onchange="this.form.submit()">
+                                    <option value="Нове" {% if order.status == 'Нове' %}selected{% endif %}>🔴 Нове</option>
+                                    <option value="В обробці" {% if order.status == 'В обробці' %}selected{% endif %}>🟡 В обробці</option>
+                                    <option value="Відправлено" {% if order.status == 'Відправлено' %}selected{% endif %}>🚚 Відправлено</option>
+                                    <option value="Виконано" {% if order.status == 'Виконано' %}selected{% endif %}>✅ Виконано</option>
+                                    <option value="Скасовано" {% if order.status == 'Скасовано' %}selected{% endif %}>❌ Скасовано</option>
+                                </select>
+                            </form>
+                        </td>
+
+                        <td class="text-muted small">{{ order.date.strftime('%d.%m %H:%M') }}</td>
+                        
+                        <td>
+                            <div class="fw-bold">{{ order.name }}</div>
+                            <small class="text-muted">{{ order.phone }}</small><br>
+                            <small class="text-muted text-truncate d-inline-block" style="max-width: 150px;">{{ order.address }}</small>
+                        </td>
+                        
+                        <td class="fw-bold text-success">{{ order.total_price }} грн</td>
+                        <td><small class="text-muted">{{ order.items_list }}</small></td>
+                        
+                        <td class="text-end pe-4">
+                            <a href="/delete_order/{{ order.id }}" 
+                               class="btn btn-outline-danger btn-sm rounded-circle shadow-sm"
+                               onclick="return confirm('Видалити це замовлення назавжди?')"
+                               title="Видалити">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="alert alert-light text-center py-5 shadow-sm rounded-4">
+                <i class="bi bi-inbox fs-1 text-muted opacity-25"></i>
+                <p class="text-muted mt-2">Замовлень поки немає.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const snowflakeCount = 50;
+        function createSnowflake() {
+            const snow = document.createElement('div'); snow.innerHTML = '❄'; snow.classList.add('snowflake');
+            const startLeft = Math.random() * window.innerWidth;
+            const duration = Math.random() * 3 + 2; const size = Math.random() * 20 + 10; const opacity = Math.random() * 0.5 + 0.3;
+            snow.style.left = startLeft + 'px'; snow.style.animationDuration = duration + 's'; snow.style.fontSize = size + 'px'; snow.style.opacity = opacity;
+            document.body.appendChild(snow); setTimeout(() => { snow.remove(); }, duration * 1000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>
