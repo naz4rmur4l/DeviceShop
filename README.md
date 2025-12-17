@@ -33,5 +33,9 @@
 
 ### 1. Клонування репозиторію
 ```bash
-git clone https://github.com/ВАШ_НІК/TechnoShop.git
-cd TechnoShop
+git clone https://github.com/ВАШ_НІК/TechnoShop-Coursework.git
+cd TechnoShop-Coursework
+2. Встановлення залежностей
+pip install -r requirements.txt
+3. Запуск
+python app.py
