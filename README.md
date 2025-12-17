@@ -31,8 +31,8 @@
 
 ## ⚙️ Як запустити проєкт
 
-### 1. Клонування репозиторію
 ```bash
+1. Клонування репозиторію 
 git clone https://github.com/ВАШ_НІК/TechnoShop-Coursework.git
 cd TechnoShop-Coursework
 2. Встановлення залежностей
