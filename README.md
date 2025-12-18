@@ -32,8 +32,9 @@
 ## ⚙️ Як запустити проєкт
 
 ```bash
+<bash>
 1. Клонування репозиторію 
-git clone https://github.com/ВАШ_НІК/TechnoShop-Coursework.git
+git clone https://github.com/naz4rmur4l/TechnoShop-Coursework.git
 cd TechnoShop-Coursework
 2. Встановлення залежностей
 pip install -r requirements.txt
