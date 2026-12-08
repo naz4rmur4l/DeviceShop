@@ -1,4 +1,4 @@
-# 🛒 TechnoShop — Інтернет-магазин комп'ютерної техніки
+# 🛒 DeviceShop — Інтернет-магазин комп'ютерної техніки
 
 Курсовий проєкт з дисципліни "Web-програмування".
 Веб-застосунок для продажу електроніки з повноцінною панеллю адміністратора, кошиком та системою відгуків.
@@ -34,8 +34,8 @@
 ```bash
 <bash>
 1. Клонування репозиторію 
-git clone https://github.com/naz4rmur4l/TechnoShop-Coursework.git
-cd TechnoShop-Coursework
+git clone https://github.com/naz4rmur4l/Deviceshop.git
+cd DeviceShop
 2. Встановлення залежностей
 pip install -r requirements.txt
 3. Запуск
